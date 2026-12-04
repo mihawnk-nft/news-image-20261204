@@ -1,52 +1,53 @@
-#!/usr/bin/env python3
-"""news-image-20261204 -- ship the front page of 4 December 2026.
+"""Publish the finished front page for the 4 December news-image entry.
 
-The picture itself lives in this repository as entry.png: a
-1024-by-1024 newspaper front page, "THE WORLD IN ONE DAY", drawn in
-code by render.py and checked into the repo. This entrypoint does the
-one job the grader needs: it places an exact copy of that picture at
-the output path, and it refuses to exit quietly when the copy comes
-out damaged or bigger than the competition allows.
-
-Only the Python standard library is used. Nothing is fetched from
-the network, and every run writes the same bytes, because the file
-being copied never changes between runs.
+The picture itself (entry.png, drawn in code by render.py) already sits
+next to this file. This program only carries it to the grading output
+directory, after checking it is really the PNG it claims to be and fits
+the competition's 1 MiB cap. It reads nothing from the network, and it
+writes the same bytes on every run, so the two grading runs agree.
 """
 
+import hashlib
 import os
 import sys
 from pathlib import Path
 
-ONE_MEBIBYTE = 1024 * 1024
-PNG_SIGNATURE = bytes((0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A))
+SOURCE_NAME = "entry.png"
+OUTPUT_NAME = "entry.png"
+PNG_MAGIC = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+MAX_BYTES = 1024 * 1024
 
 
-def place_picture(source, target):
-    """Write an exact copy of `source` to `target`, then prove it.
-
-    The copy is checked two ways before this function returns: its
-    first eight bytes must be the PNG signature, and its size must
-    fit inside one mebibyte. Either failure deletes the bad copy and
-    stops the program with a message, so a broken file can never
-    reach the judge looking like a valid entry.
-    """
+def read_source() -> bytes:
+    here = Path(__file__).resolve().parent
+    source = here / SOURCE_NAME
     data = source.read_bytes()
-    if data[: len(PNG_SIGNATURE)] != PNG_SIGNATURE:
-        sys.exit(f"{source.name} does not start with a PNG signature")
-    if len(data) > ONE_MEBIBYTE:
-        sys.exit(f"{source.name} is {len(data)} bytes, over the 1 MiB cap")
-    target.write_bytes(data)
+    if len(data) > MAX_BYTES:
+        raise SystemExit(
+            f"refusing {SOURCE_NAME}: {len(data)} bytes, over the 1 MiB cap"
+        )
+    if data[: len(PNG_MAGIC)] != PNG_MAGIC:
+        raise SystemExit(f"refusing {SOURCE_NAME}: not a PNG file")
+    return data
 
 
-def run():
-    """Copy entry.png from beside this file into the output folder."""
-    # The grader sets MAKEFUN_OUTPUT_DIR; local runs can point it
-    # anywhere writable, e.g. MAKEFUN_OUTPUT_DIR=out python3 main.py.
+def publish(data: bytes) -> Path:
+    # The grader sets MAKEFUN_OUTPUT_DIR; without it the contract in
+    # RULES.txt is /output, so that is the fallback, not the cwd.
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    here = Path(__file__).resolve().parent
-    place_picture(here / "entry.png", out_dir / "entry.png")
+    target = out_dir / OUTPUT_NAME
+    target.write_bytes(data)
+    return target
+
+
+def main() -> int:
+    data = read_source()
+    target = publish(data)
+    digest = hashlib.sha256(data).hexdigest()
+    print(f"wrote {target} ({len(data)} bytes, sha256 {digest})")
+    return 0
 
 
 if __name__ == "__main__":
-    run()
+    sys.exit(main())
