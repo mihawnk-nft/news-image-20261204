@@ -1,8 +1,8 @@
 # news-image-20261204
 
-[![news-image-20261204](https://img.shields.io/badge/make.fun-news--image--20261204-blue)](https://make.fun/c/news-image-20261204)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![image](https://img.shields.io/badge/image-1024x1024_194KB-blue)](entry.png)
+[![make.fun · news-image-20261204](https://make.fun/badge/news-image-20261204.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
+[![rank](https://make.fun/badge/news-image-20261204/mihawnk-nft/news-image-20261204/rank.svg)](https://make.fun/bounty/news-image-20261204/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
+[![reward](https://make.fun/badge/news-image-20261204/mihawnk-nft/news-image-20261204/reward.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 
 **"THE WORLD IN ONE DAY" — Friday 4 December 2026: illustrated world
 front page, 33 sourced stories.**
